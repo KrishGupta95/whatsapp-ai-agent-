@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Properties{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Properties</h1>
+      <p class="sub">{{ props|length }} listing{{ '' if props|length == 1 else 's' }}</p>
+    </div>
+    <a class="btn primary" href="/p/properties/new">+ Add property</a>
+  </header>
+
+  {% if not props %}
+    <div class="empty-state">
+      <p>No properties yet.</p>
+      <a class="btn primary" href="/p/properties/new">Add your first property</a>
+    </div>
+  {% else %}
+  <div class="grid">
+    {% for p in props %}
+    <article class="card">
+      <a class="card-media" href="/p/properties/{{ p.id }}">
+        {% if p.hero_image_url %}
+          <img src="{{ p.hero_image_url }}" alt="{{ p.title }}" loading="lazy">
+        {% else %}
+          <div class="noimg">🏠</div>
+        {% endif %}
+        <span class="badge status-{{ p.status }}">{{ p.status | capitalize }}</span>
+      </a>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="badge type">{{ p.property_type | capitalize }}</span>
+          <span class="price">{{ p.price | rupees }}</span>
+        </div>
+        <a class="card-title" href="/p/properties/{{ p.id }}">{{ p.title }}</a>
+        <div class="card-loc">📍 {{ p.city }}{{ ', ' + p.locality if p.locality else '' }}</div>
+        <div class="specs">
+          {% if p.bedrooms %}<span>{{ p.bedrooms }} BHK</span>{% endif %}
+          {% if p.bathrooms %}<span>{{ p.bathrooms }} bath</span>{% endif %}
+          {% if p.area_sqft %}<span>{{ p.area_sqft | int }} sqft</span>{% endif %}
+        </div>
+      </div>
+      <div class="card-foot">
+        <form method="post" action="/p/properties/{{ p.id }}/status" class="status-form">
+          <select name="status" onchange="this.form.submit()" aria-label="Change status">
+            {% for s in ['available', 'hold', 'sold'] %}
+              <option value="{{ s }}" {{ 'selected' if p.status == s else '' }}>{{ s | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        <a class="btn ghost sm" href="/p/properties/{{ p.id }}">Edit</a>
+        <form method="post" action="/p/properties/{{ p.id }}/delete"
+              onsubmit="return confirm('Delete “{{ p.title }}”?')">
+          <button class="btn danger sm" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

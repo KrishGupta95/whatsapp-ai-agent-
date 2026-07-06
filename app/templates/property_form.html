@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ prop.title if prop else 'Add property' }}{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <div>
+      <a class="back" href="/p/properties">← Properties</a>
+      <h1>{{ prop.title if prop else 'Add property' }}</h1>
+    </div>
+    {% if prop %}<span class="badge status-{{ prop.status }} lg">{{ prop.status | capitalize }}</span>{% endif %}
+  </header>
+
+  <div class="detail">
+    <!-- details form -->
+    <section class="panel">
+      <h2>Details</h2>
+      <form class="form" method="post" enctype="multipart/form-data"
+            action="{{ '/p/properties/' + prop.id|string if prop else '/p/properties' }}">
+        <label class="full">Title
+          <input name="title" value="{{ prop.title if prop else '' }}" required>
+        </label>
+        <label>City
+          <input name="city" value="{{ prop.city if prop else '' }}" required>
+        </label>
+        <label>Locality
+          <input name="locality" value="{{ prop.locality or '' if prop else '' }}">
+        </label>
+        <label>Type
+          <select name="property_type">
+            {% for t in ['apartment', 'villa', 'plot', 'commercial'] %}
+              <option value="{{ t }}" {{ 'selected' if prop and prop.property_type == t else '' }}>{{ t | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            {% for s in ['available', 'hold', 'sold'] %}
+              <option value="{{ s }}" {{ 'selected' if prop and prop.status == s else '' }}>{{ s | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Price (₹)
+          <input name="price" type="number" step="1" min="0" placeholder="e.g. 5000000"
+                 value="{{ prop.price | int if prop and prop.price is not none else '' }}">
+        </label>
+        <label>Area (sqft)
+          <input name="area_sqft" type="number" step="1" min="0"
+                 value="{{ prop.area_sqft | int if prop and prop.area_sqft is not none else '' }}">
+        </label>
+        <label>Bedrooms
+          <input name="bedrooms" type="number" step="1" min="0"
+                 value="{{ prop.bedrooms if prop and prop.bedrooms is not none else '' }}">
+        </label>
+        <label>Bathrooms
+          <input name="bathrooms" type="number" step="1" min="0"
+                 value="{{ prop.bathrooms if prop and prop.bathrooms is not none else '' }}">
+        </label>
+        <label class="full">Description
+          <textarea name="description" rows="4" placeholder="Highlights, amenities, nearby landmarks…">{{ prop.description or '' if prop else '' }}</textarea>
+        </label>
+        {% if not prop %}
+        <label class="full">Photos, videos &amp; brochures <span class="hint">(select several at once — images, videos, PDFs)</span>
+          <input type="file" name="files" accept="image/*,video/*,.pdf,application/pdf" multiple>
+        </label>
+        {% endif %}
+        <div class="form-actions">
+          <button class="btn primary" type="submit">{{ 'Save changes' if prop else 'Create property' }}</button>
+          <a class="btn ghost" href="/p/properties">Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    {% if prop %}
+    <!-- media + documents -->
+    <section class="panel">
+      <h2>Photos &amp; videos</h2>
+      {% if images %}
+      <div class="media-grid">
+        {% for m in images %}
+        <figure class="media {{ 'is-hero' if m.is_hero else '' }}">
+          <img src="{{ m.url }}" alt="{{ m.caption or prop.title }}" loading="lazy">
+          {% if m.is_hero %}<span class="hero-tag">★ Hero</span>{% endif %}
+          <figcaption>
+            {% if not m.is_hero %}
+            <form method="post" action="/p/media/{{ m.id }}/hero">
+              <button class="btn ghost sm" type="submit">Set hero</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/p/media/{{ m.id }}/delete">
+              <button class="btn danger sm" type="submit">Delete</button>
+            </form>
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if videos %}
+      <div class="media-grid">
+        {% for m in videos %}
+        <figure class="media">
+          <video src="{{ m.url }}" controls preload="metadata"></video>
+          <figcaption>
+            <form method="post" action="/p/media/{{ m.id }}/delete">
+              <button class="btn danger sm" type="submit">Delete</button>
+            </form>
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if not images and not videos %}<p class="muted">No photos or videos yet.</p>{% endif %}
+
+      <form class="upload" method="post" action="/p/properties/{{ prop.id }}/files"
+            enctype="multipart/form-data">
+        <input type="file" name="files" accept="image/*,video/*,.pdf,application/pdf" multiple required>
+        <span class="hint">Images, videos &amp; PDFs — pick several at once</span>
+        <button class="btn primary sm" type="submit">Upload</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Brochures &amp; documents <span class="hint">(PDFs feed the AI)</span></h2>
+      {% if documents %}
+      <ul class="doc-list">
+        {% for d in documents %}
+        <li>
+          <a href="{{ d.storage_url }}" target="_blank" rel="noopener">📄 {{ d.filename }}</a>
+          <span class="badge doc-{{ d.status }}">{{ d.status | capitalize }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No documents yet.</p>{% endif %}
+      <p class="hint">Add PDFs with the uploader above — they’re ingested for the AI automatically.</p>
+    </section>
+    {% else %}
+    <section class="panel muted-panel">
+      <p class="muted">Save the property first to add photos, videos, and brochures.</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

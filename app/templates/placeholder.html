@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head"><h1>{{ title }}</h1></header>
+  <div class="empty-state">
+    <div class="empty-icon">🚧</div>
+    <p><strong>{{ title }}</strong> is coming in the next part of the dashboard.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% for m in messages %}
+  <div class="msg {{ 'out' if m.direction == 'out' else 'in' }}">
+    <div class="bubble">
+      {% if m.type != 'text' %}<span class="mtype">[{{ m.type }}]</span> {% endif %}
+      <div class="text">{{ m.content or m.transcript or '' }}</div>
+      <div class="meta">{{ m.sender }} · {{ m.created_at.strftime('%d %b %H:%M') if m.created_at else '' }}</div>
+    </div>
+  </div>
+{% else %}
+  <p class="empty">No messages yet.</p>
+{% endfor %}

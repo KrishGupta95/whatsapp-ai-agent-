@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Chats{% endblock %}
+{% block content %}
+<div class="chats">
+  <aside class="inbox">
+    <div class="inbox-head">Chats</div>
+    {% if not inbox %}<p class="empty">No conversations yet.</p>{% endif %}
+    {% for row in inbox %}
+      <a class="inbox-item {{ 'active' if conv and row.conv.id == conv.id else '' }}"
+         href="/chats/{{ row.conv.id }}">
+        <div class="inbox-top">
+          <span class="name">{{ row.contact.name or row.contact.wa_phone }}</span>
+          {% if not row.conv.ai_enabled %}<span class="tag human">human</span>{% endif %}
+        </div>
+        <div class="preview">{{ row.last.content if row.last and row.last.content else 'No messages' }}</div>
+      </a>
+    {% endfor %}
+  </aside>
+
+  <section class="thread-pane">
+    {% if conv %}
+      <header class="thread-head">
+        <div>
+          <div class="name">{{ contact.name or contact.wa_phone }}</div>
+          <div class="sub">{{ contact.wa_phone }}</div>
+        </div>
+        <form method="post" action="/chats/{{ conv.id }}/toggle-ai">
+          <button type="submit" class="toggle {{ 'on' if conv.ai_enabled else 'off' }}">
+            AI {{ 'ON' if conv.ai_enabled else 'OFF' }}
+          </button>
+        </form>
+      </header>
+
+      <div id="messages" class="messages">{% include "_thread.html" %}</div>
+
+      {% if conv.ai_enabled %}
+        <div class="reply-note">AI is handling this chat. Turn AI <b>OFF</b> to reply yourself.</div>
+      {% else %}
+        <form class="reply" method="post" action="/chats/{{ conv.id }}/reply">
+          <input name="body" placeholder="Type a reply…" autocomplete="off" required>
+          <button type="submit">Send</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <div class="empty-pane">Select a conversation to view its messages.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if conv %}
+<script>
+  const CONV_ID = "{{ conv.id }}";
+  const box = document.getElementById("messages");
+  const scrollDown = () => { box.scrollTop = box.scrollHeight; };
+  window.refreshThread = async function () {
+    try {
+      const r = await fetch(`/chats/${CONV_ID}/thread`, {cache: "no-store"});
+      if (r.ok) { box.innerHTML = await r.text(); scrollDown(); }
+    } catch {}
+  };
+  scrollDown();
+  setInterval(window.refreshThread, 4000);   // live: poll the open thread for new messages
+</script>
+{% endif %}
+{% endblock %}

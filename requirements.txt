@@ -1,0 +1,20 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic-settings
+
+# Phase 2 — data model + CRM (spec §1 fixed stack)
+sqlalchemy
+alembic
+psycopg[binary]
+pgvector
+python-multipart
+
+# Phase 3 — LLM provider (current Google Gen AI SDK; only app/llm/ imports it)
+google-genai
+
+# Phase 5 — RAG: pure-Python PDF text extraction for document ingestion (no system deps)
+pypdf
+
+# Phase 9 — admin dashboard: server-rendered HTML templates (password hashing + sessions use stdlib)
+jinja2
